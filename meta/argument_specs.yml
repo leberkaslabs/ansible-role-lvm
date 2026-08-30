@@ -1,0 +1,56 @@
+---
+argument_specs:
+  main:
+    author: Niclas Spreng
+    description: Manage LVM volume groups and logical volumes.
+    short_description: lvm
+    options:
+      lvm_volume_groups:
+        type: list
+        elements: dict
+        required: false
+        description: List of LVM volume groups.
+        options:
+          name:
+            type: str
+            required: true
+            description: The name of the volume group.
+          create:
+            type: bool
+            required: false
+            description: Whether the volume group is created.
+          pvs:
+            type: list
+            elements: str
+            required: true
+            description: List of devices to use as physical devices in this volume group.
+          pvresize:
+            type: bool
+            required: false
+            description: Resize the physical volume to the maximum available size.
+          lvs:
+            type: list
+            elements: dict
+            required: false
+            description: List of LVM logical volumes.
+            options:
+              name:
+                type: str
+                required: true
+                description: The name of the logical volume.
+              create:
+                type: bool
+                required: false
+                description: Whether the logical volume is created.
+              size:
+                type: str
+                required: true
+                description: The size of the logical volume.
+              opts:
+                type: str
+                required: false
+                description: Free-form options to be passed to the lvcreate command.
+      lvm_pvresize_to_max:
+        type: bool
+        required: false
+        description: Resize the physical volume to the maximum available size.

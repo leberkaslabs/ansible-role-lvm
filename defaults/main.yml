@@ -1,0 +1,12 @@
+---
+lvm_volume_groups: []
+  # - name: data-vg
+  #   pvs:
+  #     - /dev/sdb1
+  #   lvs:
+  #     - name: data-lv
+  #       size: 512M
+  #       opts: --type cache-pool
+
+# Resize the physical volume to the maximum available size
+lvm_pvresize_to_max: false

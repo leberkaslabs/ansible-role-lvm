@@ -1,0 +1,25 @@
+---
+- name: Converge
+  hosts: all
+  gather_facts: true
+
+  pre_tasks:
+    - name: Update cache (Debian)
+      ansible.builtin.apt:
+        update_cache: true
+        cache_valid_time: 600
+      when: ansible_facts.os_family == "Debian"
+
+  roles:
+    - role: leberkaslabs.lvm
+      vars:
+        lvm_volume_groups:
+          - name: data-vg
+            create: false
+            pvs:
+              - /dev/sdb1
+            lvs:
+              - name: data-lv
+                create: false
+                size: 512M
+                opts: --type cache-pool

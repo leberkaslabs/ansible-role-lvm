@@ -1,0 +1,35 @@
+---
+- name: Ensure lvm package is installed
+  ansible.builtin.package:
+    name: lvm2
+    state: present
+
+- name: Manage lvm volume groups
+  community.general.lvg:
+    pvresize: "{{ item.pvresize | default(lvm_pvresize_to_max) }}"
+    pvs: "{{ item.pvs | join(', ') }}"
+    vg: "{{ item.name }}"
+  loop: "{{ lvm_volume_groups }}"
+  loop_control:
+    label: "{{ item.name }}"
+  when: item.create | default(true) | ansible.builtin.bool
+
+- name: Manage lvm logical volumes
+  community.general.lvol:
+    lv: "{{ item.name }}"
+    opts: "{{ item.opts | default(omit) }}"
+    size: "{{ item.size }}"
+    vg: "{{ item.vg }}"
+  loop: "{{ lvm_logical_volumes }}"
+  loop_control:
+    label: "{{ item.name }}"
+  when: item.create | default(true) | ansible.builtin.bool
+  vars:
+    lvm_logical_volumes: |-
+      {% set lvs = [] %}
+      {% for vg in lvm_volume_groups %}
+      {%     for lv in vg.lvs | default([]) %}
+      {%         set _ = lvs.append(lv | ansible.builtin.combine({'vg': vg.name})) %}
+      {%     endfor %}
+      {% endfor %}
+      {{ lvs }}
